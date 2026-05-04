@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>organoid.site | The Avatar of Life</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- [Design System] --- */
+        :root {
+            --bg-pure-black: #000000;
+            --surface-dark: #141517;
+            --surface-hover: #1f2124;
+            --text-white: #ffffff;
+            --text-gray-light: #b0b8c1;
+            --text-gray-dark: #8b95a1;
+            --toss-blue: #3182f6;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --radius-xl: 40px;
+            --radius-lg: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; word-break: keep-all; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-pure-black);
+            color: var(--text-white);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* --- [Header & Navigation] --- */
+        header {
+            position: fixed;
+            top: 0; width: 100%; height: 80px;
+            display: flex; align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            z-index: 1000; border-bottom: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+        .header-inner {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px;
+        }
+        .logo { font-size: 24px; font-weight: 900; letter-spacing: -1px; cursor: pointer; }
+        .logo span { color: var(--toss-blue); }
+        .back-btn {
+            background: var(--surface-dark); color: var(--text-white); border: 1px solid var(--border-color);
+            padding: 10px 24px; border-radius: 50px; font-weight: 600; cursor: pointer;
+            display: none; transition: 0.3s; font-size: 14px;
+        }
+        .back-btn:hover { background: var(--text-white); color: var(--bg-pure-black); }
+
+        /* --- [SPA View Management] --- */
+        .view-section { display: none; min-height: 100vh; animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .view-section.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 120px 24px; }
+
+        /* --- [Hero Section] --- */
+        .hero { text-align: center; padding-top: 150px; padding-bottom: 60px; }
+        .hero-tag { color: var(--toss-blue); font-weight: 800; font-size: 16px; letter-spacing: 3px; margin-bottom: 24px; display: block; }
+        .hero h1 { font-size: 96px; line-height: 1.05; font-weight: 900; letter-spacing: -4px; margin-bottom: 40px; }
+        .hero p { font-size: 24px; color: var(--text-gray-dark); max-width: 800px; margin: 0 auto; line-height: 1.6; }
+
+        /* --- [Main Uploaded Image] --- */
+        .main-map-image {
+            width: 100%; border-radius: var(--radius-xl); margin: 60px 0 100px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6); border: 1px solid var(--border-color);
+            transition: transform 0.5s ease; display: block;
+        }
+        .main-map-image:hover { transform: scale(1.02); }
+
+        /* --- [Menu Grid (Clickable Cards)] --- */
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 40px; }
+        .menu-card {
+            background: var(--surface-dark); padding: 56px; border-radius: var(--radius-xl);
+            cursor: pointer; border: 1px solid var(--border-color); transition: 0.4s;
+            display: flex; flex-direction: column; justify-content: flex-end; height: 380px;
+            position: relative; overflow: hidden;
+        }
+        .menu-card::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.9) 100%); z-index: 1;
+        }
+        .menu-card:hover { transform: translateY(-12px); border-color: var(--toss-blue); background: var(--surface-hover); }
+        .menu-card h3 { font-size: 36px; font-weight: 800; color: var(--text-white); margin-bottom: 12px; z-index: 2; letter-spacing: -1.5px; }
+        .menu-card p { font-size: 18px; color: var(--text-gray-light); z-index: 2; line-height: 1.5; }
+        .menu-card .icon-box { position: absolute; top: 40px; left: 40px; font-size: 40px; color: var(--toss-blue); z-index: 2; }
+
+        /* --- [Content Layout] --- */
+        .content-header { margin-bottom: 80px; text-align: left; }
+        .content-header .eng-title { font-size: 72px; font-weight: 900; letter-spacing: -3px; line-height: 1.1; margin-bottom: 20px; }
+        .content-header .kor-subtitle { font-size: 22px; color: var(--toss-blue); font-weight: 600; margin-bottom: 10px; display: block; }
+
+        .content-img { width: 100%; height: 500px; border-radius: var(--radius-xl); overflow: hidden; margin-bottom: 80px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+        .content-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        .article-block { margin-bottom: 80px; }
+        .article-block h3 { font-size: 36px; margin-bottom: 24px; letter-spacing: -1.5px; }
+        .article-block p { font-size: 20px; color: var(--text-gray-light); line-height: 1.8; margin-bottom: 28px; }
+        .article-block strong { color: var(--text-white); }
+        
+        .highlight-card {
+            background: var(--surface-dark); border-radius: var(--radius-lg); padding: 48px;
+            margin: 40px 0; border: 1px solid var(--border-color);
+        }
+        .highlight-card h4 { font-size: 24px; color: var(--toss-blue); margin-bottom: 16px; font-weight: 800; }
+        
+        .two-column-info { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px; }
+        
+        .footer { padding: 80px 0; text-align: center; border-top: 1px solid var(--border-color); color: var(--text-gray-dark); margin-top: 60px; }
+        .footer .logo { font-size: 20px; margin-bottom: 16px; opacity: 0.5; cursor: default; }
+
+        /* --- [Background Glow] --- */
+        .ambient-glow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1;
+            background: radial-gradient(circle at 80% 20%, rgba(49, 130, 246, 0.05) 0%, rgba(0,0,0,0) 60%);
+        }
+
+        /* --- [Responsive] --- */
+        @media (max-width: 900px) {
+            .hero h1 { font-size: 56px; letter-spacing: -2px; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .content-header .eng-title { font-size: 48px; }
+            .two-column-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <header id="header">
+        <div class="header-inner">
+            <div class="logo" onclick="showHome()">organoid<span>.site</span></div>
+            <button class="back-btn" id="backBtn" onclick="showHome()">← Back to Menu</button>
+        </div>
+    </header>
+
+    <main id="view-home" class="view-section active">
+        <div class="container">
+            <div class="hero">
+                <span class="hero-tag">THE NEXT PARADIGM OF BIOLOGY</span>
+                <h1>Beyond Biology, <br>The <span style="color: var(--toss-blue);">Avatar</span> of Life.</h1>
+                <p>인간의 장기를 배양 접시 위에서 3D로 완벽하게 재건합니다. 동물 실험의 한계를 넘어선 환자 맞춤형 정밀 의료의 미래, 오가노이드의 모든 것을 경험하세요.</p>
+            </div>
+
+            <img class="main-map-image" src="image_0cc438.jpg" alt="Human Organoids Map Diagram">
+
+            <div class="menu-grid">
+                <div class="menu-card" onclick="showPage('view-intro')">
+                    <div class="icon-box"><i class="fa-solid fa-dna"></i></div>
+                    <h3>01. Intro</h3>
+                    <p>오가노이드의 정의와 탄생 역사, 3D 자가 조직화의 원리</p>
+                </div>
+                <div class="menu-card" onclick="showPage('view-apps')">
+                    <div class="icon-box"><i class="fa-solid fa-flask-vial"></i></div>
+                    <h3>02. Applications</h3>
+                    <p>신약 스크리닝과 N-of-1 정밀 의료, 독성 평가의 혁명</p>
+                </div>
+                <div class="menu-card" onclick="showPage('view-cases')">
+                    <div class="icon-box"><i class="fa-solid fa-microscope"></i></div>
+                    <h3>03. Success Cases</h3>
+                    <p>Zika, COVID-19, 희귀 유전병 치료의 결정적 순간들</p>
+                </div>
+                <div class="menu-card" onclick="showPage('view-future')">
+                    <div class="icon-box"><i class="fa-solid fa-rocket"></i></div>
+                    <h3>04. Perspectives</h3>
+                    <p>FDA 근대화법 2.0, 우주 의학, 바이오 파운드리의 미래</p>
+                </div>
+                <div class="menu-card" onclick="showPage('view-limits')">
+                    <div class="icon-box"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h3>05. Barriers</h3>
+                    <p>혈관 형성의 한계와 미니 뇌가 마주한 윤리적 딜레마</p>
+                </div>
+                <div class="menu-card" onclick="showPage('view-tech')">
+                    <div class="icon-box"><i class="fa-solid fa-microchip"></i></div>
+                    <h3>06. Core Tech</h3>
+                    <p>CRISPR, 3D 바이오프린팅, 장기 칩(OOC) 융합 기술</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section id="view-intro" class="view-section">
+        <div class="container">
+            <div class="content-header">
+                <span class="kor-subtitle">오가노이드에 대하여</span>
+                <h2 class="eng-title">Self-Organizing <br>3D Mini-Organs</h2>
+            </div>
+            <div class="content-img">
+                <img src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&q=80&w=1200" alt="Microscopic Image">
+            </div>
+            <div class="article-block">
+                <h3>생명을 3차원으로 복제하다</h3>
+                <p>오가노이드(Organoid)는 <strong>장기(Organ)</strong>와 <strong>유사함(-oid)</strong>의 합성어로, 줄기세포를 3차원으로 배양하여 실제 인체 장기의 구조와 기능을 체외에서 구현한 '장기 유사체'입니다. 2009년 네덜란드의 <strong>Hans Clevers</strong>가 Lgr5+ 줄기세포로부터 최초의 '미니 장(Mini-gut)'을 배양하며 3D 배양의 시대가 열렸습니다.</p>
+                
+                <div class="two-column-info">
+                    <div class="highlight-card" style="margin:0;">
+                        <h4>iPSCs (유도만능줄기세포)</h4>
+                        <p>환자의 피부나 혈액 세포의 시간을 거꾸로 되돌려 만듭니다. 윤리적 논란 없이 인체의 모든 장기로 분화할 수 있는 무한한 가능성을 가진 완벽한 원재료입니다.</p>
+                    </div>
+                    <div class="highlight-card" style="margin:0;">
+                        <h4>Matrigel Scaffolding</h4>
+                        <p>세포가 허공에서 입체적으로 뭉칠 수 있도록 잡아주는 '비계(Scaffold)' 역할을 합니다. 인체의 세포외기질(ECM)과 동일한 환경을 제공해 자가 조직화를 유도합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-apps" class="view-section">
+        <div class="container">
+            <div class="content-header">
+                <span class="kor-subtitle">의료 혁신의 도구</span>
+                <h2 class="eng-title">Precision Medicine <br>& Drug Screening</h2>
+            </div>
+            <div class="content-img">
+                <img src="https://images.unsplash.com/photo-1581093458791-9f3c3900df4b?auto=format&fit=crop&q=80&w=1200" alt="Stem cell drug screening">
+            </div>
+            <div class="article-block">
+                <h3>개인별 맞춤 아바타 시스템</h3>
+                <p>기존의 '평균적인 환자'를 대상으로 하던 의학에서 탈피하여, <strong>N-of-1 정밀 의료</strong>를 실현합니다. 환자의 암 조직을 직접 떼어내 배양한 '튜머로이드(Tumoroid)'는 실제 환자의 유전자 변이를 100% 반영합니다. 이를 통해 실제 투약 전 수십 종의 항암제를 테스트하여 가장 효과적인 약물을 선별해냅니다.</p>
+                
+                <div class="highlight-card">
+                    <h4>High-Throughput Toxicity Testing</h4>
+                    <p>간(Liver), 심장(Heart) 오가노이드를 통해 신약 후보 물질이 인체에 미칠 독성(Hepatotoxicity, Cardiotoxicity)을 임상 시험 전에 정확히 예측합니다. 동물 실험에서 걸러내지 못한 치명적인 부작용을 사전에 차단하여 신약 개발 성공률을 극대화합니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-cases" class="view-section">
+        <div class="container">
+            <div class="content-header">
+                <span class="kor-subtitle">세상을 바꾼 연구</span>
+                <h2 class="eng-title">Landmark <br>Success Stories</h2>
+            </div>
+            <div class="article-block">
+                <h3>지카 바이러스와 소두증의 진실</h3>
+                <p>2015년 전 세계를 공포에 떨게 했던 <strong>지카 바이러스(Zika Virus)</strong>의 원인을 규명한 것은 바로 뇌 오가노이드였습니다. 과학자들은 뇌 오가노이드에 바이러스를 감염시켰고, 바이러스가 신경 전구 세포만을 선택적으로 파괴하여 대뇌 피질의 성장을 멈추게 한다는 사실을 시각적으로 증명했습니다.</p>
+                
+                <div class="two-column-info">
+                    <div class="highlight-card" style="margin:0;">
+                        <h4>COVID-19 감염 경로</h4>
+                        <p>폐와 장 오가노이드를 배양하여, SARS-CoV-2 바이러스가 인체의 ACE2 수용체를 통해 어떻게 침투하고 복제되는지 실시간으로 관찰하고 치료제 후보 물질을 검증했습니다.</p>
+                    </div>
+                    <div class="highlight-card" style="margin:0;">
+                        <h4>Cystic Fibrosis (낭포성 섬유증)</h4>
+                        <p>장 오가노이드의 'Swelling Assay(부풀어 오름 반응)'를 통해 수억 원이 넘는 고가 치료제가 특정 환자에게 효과가 있는지 100% 확률로 예측하는 임상 표준을 확립했습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-future" class="view-section">
+        <div class="container">
+            <div class="content-header">
+                <span class="kor-subtitle">바이오의 미래</span>
+                <h2 class="eng-title">FDA 2.0 & <br>Space Frontiers</h2>
+            </div>
+            <div class="content-img">
+                <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&q=80&w=1200" alt="Space medicine">
+            </div>
+            <div class="article-block">
+                <h3>동물 실험의 종말</h3>
+                <p>2022년 말 미국 의회를 통과한 <strong>FDA Modernization Act 2.0</strong>은 제약 산업의 패러다임을 완전히 바꿨습니다. 1938년 제정된 동물 실험 의무화 규정이 80여 년 만에 전면 폐지되었으며, 이제 제약사들은 오가노이드와 장기 칩(OOC) 데이터만으로도 FDA에 신약 허가를 신청할 수 있습니다.</p>
+                
+                <div class="highlight-card">
+                    <h4>Space Medicine (우주 의학)</h4>
+                    <p>국제우주정거장(ISS)의 미세 중력 상태에서는 세포의 노화가 가속됩니다. 뇌와 근육 오가노이드를 우주로 보내 알츠하이머와 근감소증의 진행을 초고속으로 관찰하고, 지구보다 빠른 속도로 노화 방지 메커니즘을 연구하고 있습니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-limits" class="view-section">
+        <div class="container">
+            <div class="content-header">
+                <span class="kor-subtitle">극복해야 할 과제</span>
+                <h2 class="eng-title">Vascularization <br>& Consciousness</h2>
+            </div>
+            <div class="article-block">
+                <h3>혈관의 부재와 크기의 한계</h3>
+                <p>현재 오가노이드 기술의 가장 치명적인 한계는 <strong>Vascularization(혈관망)</strong>의 부재입니다. 산소와 영양분을 공급할 핏줄이 없어 오가노이드는 2~3mm 이상 자라지 못하며, 중심부가 썩어버리는 '괴사 중심부(Necrotic Core)' 현상이 발생합니다. 또한 면역 세포가 없어 완벽한 질병 모델링이 어렵습니다.</p>
+                
+                <div class="highlight-card" style="border-color: #ff453a;">
+                    <h4 style="color: #ff453a;">의식을 가진 미니 뇌? (Ethical Dilemma)</h4>
+                    <p>뇌 오가노이드가 태아 수준의 복잡한 뇌파 활동을 보이고 빛에 반응하는 안구 구조(Optic cup)까지 발현시키면서 거대한 생명윤리 논쟁이 촉발되었습니다. "실험실의 플라스틱 접시 위 신경망이 고통을 느끼거나 '의식(Consciousness)'을 가질 수 있는가?"에 대한 세계적인 법적 가이드라인 마련이 시급합니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-tech" class="view-section">
+        <div class="container">
+            <div class="content-header">
+                <span class="kor-subtitle">융합 기술의 시너지</span>
+                <h2 class="eng-title">3D Bioprinting <br>& Organ-on-a-Chip</h2>
+            </div>
+            <div class="article-block">
+                <h3>설계된 생명</h3>
+                <p>생명과학의 한계를 돌파하기 위해 공학과 물리학이 융합되고 있습니다. 이러한 첨단 융합 기술들은 오가노이드가 단순한 세포 덩어리를 넘어 완벽한 인공 장기로 거듭나게 하는 핵심 열쇠입니다.</p>
+                
+                <div class="two-column-info">
+                    <div class="highlight-card" style="margin:0;">
+                        <h4>3D Bioprinting</h4>
+                        <p>살아있는 세포가 담긴 '바이오 잉크'를 3D 프린터에 넣고, 마이크로 단위의 미세 혈관 채널과 뼈대를 층층이 인쇄해냅니다. 혈관 부재 문제를 해결할 구원투수입니다.</p>
+                    </div>
+                    <div class="highlight-card" style="margin:0;">
+                        <h4>Organ-on-a-Chip (OOC)</h4>
+                        <p>투명한 마이크로 유체 칩 위에 오가노이드를 얹고, 실제 피가 흐르는 압력과 장의 연동 운동 같은 물리적 자극을 시뮬레이션하여 역동적인 체내 환경을 모사합니다.</p>
+                    </div>
+                    <div class="highlight-card" style="margin:0; grid-column: 1 / -1;">
+                        <h4>CRISPR-Cas9 (유전자 가위)</h4>
+                        <p>배양된 오가노이드 내에서 질병을 유발하는 돌연변이 DNA를 잘라내고 정상으로 교정합니다. 유전병 환자의 세포를 체외에서 완치시켜 다시 이식하는 궁극의 재생 의학을 가능하게 합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="logo">organoid<span>.site</span></div>
+            <p>&copy; 2026 organoid.site. The Future of Medical Innovation.</p>
+        </div>
+    </footer>
+
+    <script>
+        const views = document.querySelectorAll('.view-section');
+        const backBtn = document.getElementById('backBtn');
+        const header = document.getElementById('header');
+
+        function showHome() {
+            views.forEach(view => view.classList.remove('active'));
+            document.getElementById('view-home').classList.add('active');
+            backBtn.style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showPage(pageId) {
+            views.forEach(view => view.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if (target) {
+                target.classList.add('active');
+                backBtn.style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 스크롤 시 헤더 배경 블러/투명도 조정
+        window.onscroll = function() {
+            if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
+                header.style.background = "rgba(0, 0, 0, 0.9)";
+            } else {
+                header.style.background = "rgba(0, 0, 0, 0.7)";
+            }
+        };
+    </script>
+</body>
+</html>
